@@ -73,7 +73,11 @@ public class ListingGalleryService {
     }
     private void cleanupAfter(boolean committed,String filename) {
         if(TransactionSynchronizationManager.isSynchronizationActive()) TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            public void afterCompletion(int status) { if((status==STATUS_COMMITTED)==committed) files.deleteQuietly(filename); }
+            public void afterCompletion(int status) {
+                if (status == (committed ? STATUS_COMMITTED : STATUS_ROLLED_BACK)) {
+                    files.deleteQuietly(filename);
+                }
+            }
         });
         else if(committed) files.deleteQuietly(filename);
     }

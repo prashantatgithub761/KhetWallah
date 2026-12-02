@@ -31,7 +31,7 @@ class ListingPhotoServiceTest {
     @BeforeEach
     void setUp() {
         repository = mock(ListingRepository.class);
-        service = new ListingPhotoService(repository, directory.toString());
+        service = new ListingPhotoService(repository, new ListingPhotoStorage(directory.toString(), ""));
 
         listing = new ListingEntity(
                 "Tomato",

@@ -1,6 +1,5 @@
 package com.prashant.KhetWallah.listing;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,11 +15,8 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
-import java.util.UUID;
 
 @Service
 public class ListingPhotoService {
@@ -29,16 +25,11 @@ public class ListingPhotoService {
     private static final long MAX_PIXELS = 8_000_000L;
 
     private final ListingRepository listings;
-    private final Path uploadDirectory;
+    private final ListingPhotoStorage storage;
 
-    public ListingPhotoService(
-            ListingRepository listings,
-            @Value("${app.upload-dir}") String uploadDirectory
-    ) {
+    public ListingPhotoService(ListingRepository listings, ListingPhotoStorage storage) {
         this.listings = listings;
-        this.uploadDirectory = Path.of(uploadDirectory)
-                .toAbsolutePath()
-                .normalize();
+        this.storage = storage;
     }
 
     @Transactional
@@ -81,7 +72,7 @@ public class ListingPhotoService {
                             public void afterCompletion(int status) {
                                 if (status == STATUS_COMMITTED) {
                                     deleteQuietly(oldName);
-                                } else {
+                                } else if (status == STATUS_ROLLED_BACK) {
                                     deleteQuietly(newName);
                                 }
                             }
@@ -113,33 +104,26 @@ public class ListingPhotoService {
     }
 
     byte[] readFile(String filename) {
-        if (filename == null || !filename.matches("[0-9a-f-]{36}\\.jpg"))
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Photo not found");
-        try { return Files.readAllBytes(uploadDirectory.resolve(filename)); }
-        catch (IOException ex) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Photo not found"); }
+        return storage.read(filename);
     }
 
     String writeImage(MultipartFile file) {
         BufferedImage image = decodeImage(file);
-        String filename = UUID.randomUUID() + ".jpg";
-        try {
-            Files.createDirectories(uploadDirectory);
-            try (var output = ImageIO.createImageOutputStream(Files.newOutputStream(uploadDirectory.resolve(filename),
-                    StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE))) {
-                var writer = ImageIO.getImageWritersByFormatName("jpg").next();
-                try {
-                    var parameters = writer.getDefaultWriteParam();
-                    parameters.setCompressionMode(javax.imageio.ImageWriteParam.MODE_EXPLICIT);
-                    parameters.setCompressionQuality(0.82f);
-                    writer.setOutput(output);
-                    writer.write(null, new javax.imageio.IIOImage(image, null, null), parameters);
-                } finally { writer.dispose(); }
-            }
-            return filename;
-        } catch (IOException ex) {
-            deleteQuietly(filename);
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not save the photo. Please try again.");
+        ByteArrayOutputStream jpeg = new ByteArrayOutputStream();
+        var writer = ImageIO.getImageWritersByFormatName("jpg").next();
+        try (var output = new javax.imageio.stream.MemoryCacheImageOutputStream(jpeg)) {
+            var parameters = writer.getDefaultWriteParam();
+            parameters.setCompressionMode(javax.imageio.ImageWriteParam.MODE_EXPLICIT);
+            parameters.setCompressionQuality(0.82f);
+            writer.setOutput(output);
+            writer.write(null, new javax.imageio.IIOImage(image, null, null), parameters);
+        } catch (IOException exception) {
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR, "Could not encode the photo. Please try again.");
+        } finally {
+            writer.dispose();
         }
+        return storage.write(jpeg.toByteArray());
     }
 
     private BufferedImage decodeImage(MultipartFile file) {
@@ -230,17 +214,6 @@ public class ListingPhotoService {
     }
 
     void deleteQuietly(String filename) {
-        if (filename == null
-                || !filename.matches("[0-9a-f-]{36}\\.jpg")) {
-            return;
-        }
-
-        try {
-            Files.deleteIfExists(uploadDirectory.resolve(filename));
-        } catch (IOException exception) {
-            System.getLogger(ListingPhotoService.class.getName())
-                    .log(System.Logger.Level.WARNING,
-                            "Could not remove an unused listing photo");
-        }
+        storage.deleteQuietly(filename);
     }
 }

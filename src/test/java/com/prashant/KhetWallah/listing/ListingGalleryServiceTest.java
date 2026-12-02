@@ -16,7 +16,7 @@ class ListingGalleryServiceTest {
     @TempDir Path directory;
     ListingRepository listings;ListingPhotoRepository photos;ListingPhotoService files;ListingGalleryService gallery;ListingEntity crop;
     @BeforeEach void setup() {
-        listings=mock(ListingRepository.class);photos=mock(ListingPhotoRepository.class);files=new ListingPhotoService(listings,directory.toString());
+        listings=mock(ListingRepository.class);photos=mock(ListingPhotoRepository.class);files=new ListingPhotoService(listings, new ListingPhotoStorage(directory.toString(), ""));
         gallery=new ListingGalleryService(listings,photos,files);
         crop=new ListingEntity("Tomato",new AppUser("Farmer","farmer@example.test","hash"),new BigDecimal("10"),new BigDecimal("20"),"Meerut");
         when(listings.findByIdForUpdate(1L)).thenReturn(Optional.of(crop));when(listings.findById(1L)).thenReturn(Optional.of(crop));

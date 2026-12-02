@@ -131,10 +131,10 @@ restarting the unchanged application repeatedly.
   accounts can sign in, but new registrations cannot receive codes. For real
   sending, configure `EMAIL_ENABLED=true`, `RESEND_API_KEY`, `EMAIL_FROM`, and the
   actual `APP_PUBLIC_URL`. A sender authorized by the provider is required.
-- **Photos:** the current implementation stores images in `UPLOAD_DIR` on the
-  server. Render Free has no persistent disk: uploaded images are lost on
-  restart, redeploy or spin-down. Cloudinary/object-storage integration and photo
-  migration are separate pending work; this Dockerfile does not implement them.
+- **Photos:** for durable uploads on Render Free, open Cloudinary Console → **Settings → API Keys** and copy your API environment URL. In Render → **KhetWallah → Environment**, add `CLOUDINARY_URL` with the actual `cloudinary://API_KEY:API_SECRET@CLOUD_NAME` value. Choose **Save only** until you are ready to deploy this code. Keep that value out of the repository and logs. No database schema change is needed.
+  - With the variable set, new crop photos are uploaded as authenticated Cloudinary images after the existing validation and resizing. KhetWallah checks listing visibility on every image request. TiDB stores the image reference.
+  - Upload a new cover and a gallery photo through KhetWallah after deploy. Reopen the listing after a Render restart and confirm both images still load. Remove the test photo through KhetWallah and check that it is removed from the gallery.
+  - Legacy photos still use the local upload directory. If Render already lost a file, re-upload it from your original or backup. If a file is still present, save a copy before redeploying. Local development works with `CLOUDINARY_URL` omitted.
 - **Memory:** the starting 256 MB Java heap is a demo configuration, not a load
   guarantee. Concurrent large photo uploads may exceed the free instance's RAM.
 - **Sleep:** a free service sleeps after 15 minutes without traffic. First visits
