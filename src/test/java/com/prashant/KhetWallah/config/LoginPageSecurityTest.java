@@ -65,6 +65,12 @@ class LoginPageSecurityTest {
     }
 
     @Test
+    void guestCanLoadTheMarketplaceDesignAndHarvestImage() throws Exception {
+        mvc.perform(get("/marketplace.css")).andExpect(status().isOk());
+        mvc.perform(get("/images/harvest-market.webp")).andExpect(status().isOk());
+    }
+
+    @Test
     void protectedPageRedirectsGuestToCustomSignIn() throws Exception {
         mvc.perform(get("/account.html"))
                 .andExpect(status().isFound())

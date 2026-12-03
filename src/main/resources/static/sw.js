@@ -1,6 +1,6 @@
 /* Cache only an explicit list of public, account-free assets. Never cache APIs or private HTML. */
 'use strict';
-const CACHE='khetwallah-public-v20261020-2';
+const CACHE='khetwallah-public-v20261203-1';
 const ASSETS=['/offline.html','/theme.css','/enhancements.css','/app-shell.js','/i18n.js','/manifest.webmanifest','/icons/icon-192.png','/icons/icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('khetwallah-public-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

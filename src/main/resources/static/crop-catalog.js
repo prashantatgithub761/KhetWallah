@@ -20,7 +20,26 @@
             all: "All categories",
             more: "Show more crops",
             noMatches: "No guide entries match. Try another crop or choose All categories.",
-            browse: "Find live listings",
+            browse: "Compare live offers",
+            browseAll: "Open full marketplace search",
+            clear: "Clear guide filters",
+            close: "Close",
+            liveMatches: "Live matches",
+            sort: "Sort offers",
+            priceLow: "Price: low to high",
+            priceHigh: "Price: high to low",
+            newest: "Newest first",
+            loading: "Looking for live offers…",
+            empty: "No matching offers are available for pickup right now.",
+            error: "Live offers couldn’t load. Try again.",
+            retry: "Try again",
+            previous: "Previous",
+            next: "Next",
+            viewListing: "View listing",
+            price: (amount) => `${amount} / kg`,
+            stock: (amount) => `${amount} kg available`,
+            minimum: (amount) => `Minimum ${amount} kg`,
+            offerPage: (first, last, total) => `Offers ${first}–${last} of ${total}`,
             varietyPlaceholder: "Choose or type a variety",
             results: (first, total) => first === total
                 ? `${total} crop${total === 1 ? "" : "s"} in the guide`
@@ -35,7 +54,26 @@
             all: "सभी श्रेणियाँ",
             more: "और फ़सलें देखें",
             noMatches: "कोई फ़सल नहीं मिली। दूसरी फ़सल खोजें या सभी श्रेणियाँ चुनें।",
-            browse: "लाइव लिस्टिंग देखें",
+            browse: "लाइव ऑफ़र की तुलना करें",
+            browseAll: "बाज़ार में सभी लिस्टिंग खोजें",
+            clear: "गाइड फ़िल्टर हटाएँ",
+            close: "बंद करें",
+            liveMatches: "लाइव ऑफ़र",
+            sort: "ऑफ़र क्रम",
+            priceLow: "कीमत: कम से ज़्यादा",
+            priceHigh: "कीमत: ज़्यादा से कम",
+            newest: "सबसे नए पहले",
+            loading: "लाइव ऑफ़र खोज रहे हैं…",
+            empty: "इस फ़सल का कोई मिलान अभी पिकअप के लिए उपलब्ध नहीं है।",
+            error: "लाइव ऑफ़र लोड नहीं हुए। फिर कोशिश करें।",
+            retry: "फिर कोशिश करें",
+            previous: "पिछला",
+            next: "अगला",
+            viewListing: "लिस्टिंग देखें",
+            price: (amount) => `${amount} / किलो`,
+            stock: (amount) => `${amount} किलो उपलब्ध`,
+            minimum: (amount) => `कम से कम ${amount} किलो`,
+            offerPage: (first, last, total) => `${total} में से ${first}–${last} ऑफ़र`,
             varietyPlaceholder: "किस्म चुनें या लिखें",
             results: (first, total) => first === total
                 ? `सूची में ${total} फ़सलें`
@@ -51,6 +89,8 @@
         const grid = document.getElementById("catalog-cards");
         const status = document.getElementById("catalog-status");
         const more = document.getElementById("catalog-more");
+        const clear = document.getElementById("catalog-clear");
+        const offers = initialiseLiveOffers();
         const buttons = new Map();
         let activeGroup = "";
         let visibleCount = pageSize;
@@ -87,14 +127,15 @@
                 varieties.append(item);
             }
 
-            const link = document.createElement("a");
-            link.className = "catalog-live-link";
-            const params = new URLSearchParams({produceName: crop.name});
-            link.href = `/?${params}#marketplace-title`;
-            link.textContent = labels().browse;
-            link.setAttribute("aria-label", `${labels().browse} · ${localName(crop)}`);
+            const action = document.createElement("button");
+            action.type = "button";
+            action.className = "catalog-offers-trigger secondary";
+            action.textContent = labels().browse;
+            action.setAttribute("aria-label", `${labels().browse} · ${localName(crop)}`);
+            action.setAttribute("aria-haspopup", "dialog");
+            action.addEventListener("click", () => offers.open(crop, action));
 
-            card.append(category, name, varieties, link);
+            card.append(category, name, varieties, action);
             return card;
         }
 
@@ -111,9 +152,10 @@
                 ? labels().results(visible.length, matches.length)
                 : labels().noMatches;
             more.hidden = visible.length >= matches.length;
+            clear.hidden = !words.length && !activeGroup;
 
             if (previouslyVisible) {
-                grid.children[previouslyVisible]?.querySelector("a")?.focus();
+                grid.children[previouslyVisible]?.querySelector("button")?.focus();
             }
         }
 
@@ -143,8 +185,18 @@
                 button.textContent = group.id ? `${group.icon} ${localName(group)}` : labels().all;
             }
             render();
+            offers.refreshCopy();
         }
 
+        clear.addEventListener("click", () => {
+            search.value = "";
+            buttons.get(activeGroup).button.setAttribute("aria-pressed", "false");
+            activeGroup = "";
+            buttons.get("").button.setAttribute("aria-pressed", "true");
+            visibleCount = pageSize;
+            render();
+            search.focus();
+        });
         search.addEventListener("input", () => {
             visibleCount = pageSize;
             render();
@@ -157,6 +209,161 @@
         document.addEventListener("khet:languagechange", refreshCopy);
         refreshCopy();
         section.hidden = false;
+    }
+
+    function initialiseLiveOffers() {
+        const dialog = document.getElementById("catalog-offers");
+        const heading = document.getElementById("catalog-offers-title");
+        const close = document.getElementById("catalog-offers-close");
+        const sort = document.getElementById("catalog-offers-sort");
+        const status = document.getElementById("catalog-offers-status");
+        const list = document.getElementById("catalog-offers-list");
+        const retry = document.getElementById("catalog-offers-retry");
+        const pages = document.getElementById("catalog-offers-pages");
+        const previous = document.getElementById("catalog-offers-previous");
+        const next = document.getElementById("catalog-offers-next");
+        const browseAll = document.getElementById("catalog-offers-all");
+        const offersPerPage = 3;
+        const timeoutMs = 15000;
+        let crop;
+        let opener;
+        let request;
+        let page = 0;
+        let result;
+        let state = "loading";
+
+        function createOffer(offer, numbers, currency) {
+            const item = document.createElement("li");
+            item.className = "catalog-offer";
+
+            const title = document.createElement("h3");
+            title.textContent = offer.produceName;
+            const price = document.createElement("strong");
+            price.className = "catalog-offer-price";
+            price.textContent = labels().price(currency.format(offer.pricePerKg));
+
+            const top = document.createElement("div");
+            top.className = "catalog-offer-top";
+            top.append(title, price);
+
+            const seller = document.createElement("p");
+            seller.textContent = [offer.farmerName, offer.pickupArea].filter(Boolean).join(" · ");
+
+            const details = document.createElement("p");
+            details.textContent = [
+                offer.variety,
+                labels().stock(numbers.format(offer.availableQuantityKg)),
+                labels().minimum(numbers.format(offer.minimumOrderQuantityKg))
+            ].filter(Boolean).join(" · ");
+
+            const link = document.createElement("a");
+            link.className = "catalog-live-link";
+            link.href = `/listing.html?id=${encodeURIComponent(offer.id)}`;
+            link.textContent = labels().viewListing;
+            link.setAttribute("aria-label", `${labels().viewListing} · ${offer.produceName} · ${offer.pickupArea}`);
+
+            item.append(top, seller, details, link);
+            return item;
+        }
+
+        function renderOffers() {
+            const loading = state === "loading";
+            list.setAttribute("aria-busy", String(loading));
+            retry.hidden = state !== "error";
+            previous.disabled = loading || state === "error" || page === 0;
+            next.disabled = loading || state === "error" || !result || page + 1 >= result.totalPages;
+
+            if (state !== "loaded") {
+                list.replaceChildren();
+                status.textContent = labels()[state];
+                return;
+            }
+
+            pages.hidden = result.totalPages <= 1;
+            if (!result.content.length) {
+                list.replaceChildren();
+                status.textContent = labels().empty;
+                return;
+            }
+
+            const locale = isHindi() ? "hi-IN" : "en-IN";
+            const numbers = new Intl.NumberFormat(locale, {maximumFractionDigits: 2});
+            const currency = new Intl.NumberFormat(locale, {style: "currency", currency: "INR"});
+            list.replaceChildren(...result.content.map(offer => createOffer(offer, numbers, currency)));
+            const offset = page * offersPerPage;
+            status.textContent = labels().offerPage(offset + 1, offset + result.content.length, result.totalElements);
+        }
+
+        async function loadOffers(targetPage) {
+            request?.abort();
+            const controller = new AbortController();
+            request = controller;
+            page = targetPage;
+            state = "loading";
+            const params = new URLSearchParams({
+                produceName: crop.name,
+                inStockOnly: "true",
+                sort: sort.value
+            });
+            browseAll.href = `/?${params}#marketplace-title`;
+            params.set("page", String(targetPage));
+            params.set("size", String(offersPerPage));
+            renderOffers();
+
+            const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                const response = await fetch(`/api/listings?${params}`, {
+                    headers: {Accept: "application/json"}, redirect: "error", signal: controller.signal
+                });
+                if (!response.ok) throw new Error("Live offers unavailable");
+                const data = await response.json();
+                if (request !== controller || !dialog.open) return;
+                if (!Array.isArray(data?.content) || !Number.isInteger(data.totalElements)
+                        || !Number.isInteger(data.totalPages)) throw new Error("Unexpected live offer response");
+                if (targetPage > 0 && data.content.length === 0) {
+                    void loadOffers(0);
+                    return;
+                }
+                result = data;
+                state = "loaded";
+            } catch {
+                if (request !== controller || !dialog.open) return;
+                state = "error";
+            } finally {
+                window.clearTimeout(timeout);
+                if (request === controller && dialog.open) renderOffers();
+            }
+        }
+
+        close.addEventListener("click", () => dialog.close());
+        sort.addEventListener("change", () => loadOffers(0));
+        retry.addEventListener("click", () => loadOffers(page));
+        previous.addEventListener("click", () => loadOffers(page - 1));
+        next.addEventListener("click", () => loadOffers(page + 1));
+        dialog.addEventListener("close", () => {
+            request?.abort();
+            request = null;
+            (opener?.isConnected ? opener : document.getElementById("catalog-search")).focus();
+        });
+
+        return {
+            open(selectedCrop, trigger) {
+                if (dialog.open) return;
+                crop = selectedCrop;
+                opener = trigger;
+                sort.value = "price_asc";
+                heading.textContent = localName(crop);
+                pages.hidden = true;
+                result = undefined;
+                dialog.showModal();
+                void loadOffers(0);
+            },
+            refreshCopy() {
+                if (!dialog.open) return;
+                heading.textContent = localName(crop);
+                renderOffers();
+            }
+        };
     }
 
     function initialiseSellerSuggestions() {

@@ -6,16 +6,17 @@
     <title>KhetWallah | Browse crops</title>
 
     <link rel="stylesheet" href="/theme.css?v=2026-10-19-realworld">
-    <script src="/i18n.js?v=2026-10-19-realworld"></script>
+    <script src="/i18n.js?v=2026-12-market"></script>
 
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#213f32">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="stylesheet" href="/enhancements.css?v=20261020-marketplace">
     <script src="/app-shell.js?v=20261020-marketplace" defer></script>
-    <link rel="stylesheet" href="/crop-catalog.css?v=1">
+    <link rel="stylesheet" href="/crop-catalog.css?v=2">
     <script src="/crop-catalog-data.js?v=1" defer></script>
-    <script src="/crop-catalog.js?v=1" defer></script>
+    <script src="/crop-catalog.js?v=2" defer></script>
+    <link rel="stylesheet" href="/marketplace.css?v=1">
 </head>
 
 <body class="marketplace">
@@ -33,43 +34,28 @@
 </header>
 
 <main id="main-content">
-    <section class="hero" aria-labelledby="hero-title">
+    <section class="hero harvest-hero" aria-labelledby="hero-title">
         <div class="hero-copy">
-            <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> The farmer-to-buyer marketplace</p>
+            <p class="eyebrow harvest-eyebrow"><span class="live-dot" aria-hidden="true"></span> The farmer-to-buyer marketplace</p>
             <h1 id="hero-title">From the khet.<br>To your <em>kitchen.</em></h1>
-            <p class="intro">Discover produce from farmers, compare prices, and arrange your pickup. A simpler way to buy and sell.</p>
-            <div class="hero-actions"><a class="button-link" href="#search-form">Explore crops <span aria-hidden="true">↓</span></a><a class="hero-link" href="/create-listing.html">Sell your harvest ↗</a></div><p class="hero-note">Browse the crop. Agree on pickup. Meet your farmer.</p>
+            <p class="intro" data-i18n="Find produce from farmers and arrange your pickup directly.">Find produce from farmers and arrange your pickup directly.</p>
+            <div class="hero-actions">
+                <a class="button-link" href="#marketplace-title"><span data-i18n="Explore crops">Explore crops</span><span aria-hidden="true">↓</span></a>
+                <a class="hero-link" href="/create-listing.html">Sell your harvest ↗</a>
+            </div>
         </div>
-        <div class="field-art" aria-hidden="true">
-            <svg class="farm-illustration" viewBox="0 0 540 460" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <linearGradient id="farm-sky" x2="0" y2="1"><stop stop-color="#f3e8c9"/><stop offset="1" stop-color="#e1e5c6"/></linearGradient>
-                    <pattern id="crop-rows" width="30" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(-26)"><path d="M0 0V30" stroke="#d7dba0" stroke-width="3" opacity=".4"/></pattern>
-                    <pattern id="grain-rows" width="23" height="23" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><path d="M0 0V23" stroke="#ecce83" stroke-width="3" opacity=".5"/></pattern>
-                </defs>
-                <path fill="url(#farm-sky)" d="M0 0h540v460H0z"/>
-                <circle cx="401" cy="100" r="62" fill="#eac06f"/><circle cx="401" cy="100" r="77" fill="none" stroke="#eac06f" opacity=".3"/>
-                <path d="M0 190Q135 90 277 186T540 151V460H0" fill="#b0be8a"/>
-                <path d="M0 258Q153 137 324 242T540 220V460H0" fill="#839d68"/>
-                <path d="M0 335Q145 233 310 297T540 279V460H0" fill="#c3b16b"/>
-                <path d="M0 335Q145 233 310 297T540 279V460H0" fill="url(#grain-rows)"/>
-                <path d="M-30 232Q167 294 285 371T570 420V460H-30" fill="#3f694c"/>
-                <path d="M-30 232Q167 294 285 371T570 420V460H-30" fill="url(#crop-rows)"/>
-                <path d="M312 211Q215 264 315 307T409 462" fill="none" stroke="#f3ddb0" stroke-width="17"/>
-                <path d="M318 211Q221 263 321 305T415 462" fill="none" stroke="#d7c38e" stroke-width="2"/>
-                <g transform="translate(259 166)"><path d="M0 24L37 0 74 24" fill="#ad6648"/><path d="M7 24h60v46H7" fill="#f4e1b7"/><path d="M29 40h18v30H29" fill="#385a43"/><path d="M12 35h11v13H12m30-13h11v13H42" fill="#68816b"/></g>
-                <g fill="#426848"><path d="M104 172q-23-40 0-65q25 24 0 65Z"/><path d="M137 182q-28-45 0-75q29 30 0 75Z"/><path d="M468 222q-29-50 0-80q30 31 0 80Z"/></g>
-                <g stroke="#566449" stroke-width="3"><path d="M104 165v29m33-20v28m331 10v25"/></g>
-                <g fill="none" stroke="#667a55" stroke-width="2" stroke-linecap="round"><path d="M194 99q8-8 16 0q8-8 16 0m-65 28q6-6 12 0q6-6 12 0"/></g>
-            </svg>
-            <span class="harvest-note"><span>Grown with care.</span><strong>Shared with community.</strong></span>
-        </div>
+        <figure class="harvest-photo">
+            <img src="/images/harvest-market.webp" alt="" width="1280" height="960" fetchpriority="high">
+        </figure>
     </section>
-    <div class="how-it-works" aria-label="How KhetWallah works"><span><b>01</b> Find your produce</span><span><b>02</b> Request a quantity</span><span><b>03</b> Arrange your pickup</span></div>
-    <div class="market-heading"><div><p class="eyebrow">Your next good find</p><h2 id="marketplace-title" tabindex="-1">Explore the marketplace</h2></div><a class="crop-catalog-jump" href="#crop-catalog" data-catalog-copy="title">Explore crop varieties</a></div>
+
+    <div class="market-heading">
+        <h2 id="marketplace-title" tabindex="-1" data-i18n="Shop the harvest">Shop the harvest</h2>
+        <a class="crop-catalog-jump" href="#crop-catalog" data-catalog-copy="title">Explore crop varieties</a>
+    </div>
     <form id="search-form">
         <div class="crop-shortcuts" role="group" aria-label="Quick crop filters">
-            <span class="shortcut-label">Quick picks</span>
+            <span class="shortcut-label" data-i18n="Browse by crop">Browse by crop</span>
             <button type="button" data-crop="" aria-pressed="true"><span aria-hidden="true">🌱</span> All crops</button>
             <button type="button" data-crop="Tomato" aria-pressed="false"><span aria-hidden="true">🍅</span> Tomato</button>
             <button type="button" data-crop="Potato" aria-pressed="false"><span aria-hidden="true">🥔</span> Potato</button>
@@ -100,15 +86,22 @@
                 >
             </label>
 
-            <div class="nearby-search-fields">
-                <label for="district-search">District<input id="district-search" maxlength="100" autocomplete="address-level2" placeholder="For example, Meerut"></label>
-                <label for="pin-search">PIN code<input id="pin-search" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" autocomplete="postal-code" placeholder="250001"></label>
-                <label for="nearby-radius">Within<select id="nearby-radius"><option value="10">10 km</option><option value="25" selected>25 km</option><option value="50">50 km</option><option value="100">100 km</option><option value="200">200 km</option></select></label>
-                <button type="button" id="use-location" class="secondary">Use my location</button>
-                <button type="button" id="clear-location" class="secondary" hidden>Remove location</button>
-            </div>
-            <p id="location-status" class="form-help" role="status">Location is optional. Use district or PIN code to search manually.</p>
-            <button type="submit">Find crops ↗</button><button type="button" id="clear-search" class="secondary">Clear filters</button>
+            <button type="submit" class="market-search-submit">Find crops ↗</button>
+            <button type="button" id="clear-search" class="secondary">Clear filters</button>
+            <details id="location-filters" class="filter-disclosure market-location-filters">
+                <summary>
+                    <span><span class="filter-icon" aria-hidden="true">⌖</span><span data-i18n="Nearby and PIN">Nearby and PIN</span><span id="location-filter-count" class="refinement-count" hidden></span></span>
+                    <span class="disclosure-chevron" aria-hidden="true">+</span>
+                </summary>
+                <div class="nearby-search-fields">
+                    <label for="district-search">District<input id="district-search" maxlength="100" autocomplete="address-level2" placeholder="For example, Meerut"></label>
+                    <label for="pin-search">PIN code<input id="pin-search" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" autocomplete="postal-code" placeholder="250001"></label>
+                    <label for="nearby-radius">Within<select id="nearby-radius"><option value="10">10 km</option><option value="25" selected>25 km</option><option value="50">50 km</option><option value="100">100 km</option><option value="200">200 km</option></select></label>
+                    <button type="button" id="use-location" class="secondary">Use my location</button>
+                    <button type="button" id="clear-location" class="secondary" hidden>Remove location</button>
+                </div>
+                <p id="location-status" class="form-help" role="status">Location is optional. Use district or PIN code to search manually.</p>
+            </details>
             <details id="advanced-filters" class="filter-disclosure">
                 <summary><span><span class="filter-icon" aria-hidden="true">☷</span> Budget, sort &amp; availability <span id="refinement-count" class="refinement-count" hidden></span></span><span class="disclosure-chevron" aria-hidden="true">+</span></summary>
                 <div class="search-refinements">
@@ -162,7 +155,10 @@
         </div>
         <div class="catalog-controls">
             <label for="catalog-search" data-catalog-copy="search">Search the crop guide</label>
-            <input id="catalog-search" type="search" maxlength="100" placeholder="For example, Kesar or Basmati">
+            <div class="catalog-search-row">
+                <input id="catalog-search" type="search" maxlength="100" placeholder="For example, Kesar or Basmati">
+                <button type="button" id="catalog-clear" class="secondary" data-catalog-copy="clear" hidden>Clear guide filters</button>
+            </div>
             <div class="catalog-groups" id="catalog-groups" role="group" aria-label="Crop guide categories"></div>
         </div>
         <p id="catalog-status" class="catalog-status" role="status"></p>
@@ -171,6 +167,31 @@
     </section>
 </main>
 <footer class="site-footer"><strong>🌾 KhetWallah</strong><span>Connecting farmers and buyers, one harvest at a time.</span><small class="builder-credit">Built by <a href="https://www.linkedin.com/in/prashantkumarsr/" target="_blank" rel="noopener noreferrer"><b>Prashant</b></a></small></footer>
+<dialog id="catalog-offers" aria-labelledby="catalog-offers-title">
+    <div class="catalog-offers-heading">
+        <div>
+            <p data-catalog-copy="liveMatches">Live matches</p>
+            <h2 id="catalog-offers-title"></h2>
+        </div>
+        <button type="button" id="catalog-offers-close" class="secondary" data-catalog-copy="close" autofocus>Close</button>
+    </div>
+    <div class="catalog-offers-sort">
+        <label for="catalog-offers-sort" data-catalog-copy="sort">Sort offers</label>
+        <select id="catalog-offers-sort">
+            <option value="price_asc" data-catalog-copy="priceLow">Price: low to high</option>
+            <option value="price_desc" data-catalog-copy="priceHigh">Price: high to low</option>
+            <option value="newest" data-catalog-copy="newest">Newest first</option>
+        </select>
+    </div>
+    <p id="catalog-offers-status" role="status"></p>
+    <ul id="catalog-offers-list" class="catalog-offers-list"></ul>
+    <button type="button" id="catalog-offers-retry" class="secondary" data-catalog-copy="retry" hidden>Try again</button>
+    <nav id="catalog-offers-pages" class="catalog-offers-pages" aria-label="Live offer pages" hidden>
+        <button type="button" id="catalog-offers-previous" class="secondary" data-catalog-copy="previous">Previous</button>
+        <button type="button" id="catalog-offers-next" class="secondary" data-catalog-copy="next">Next</button>
+    </nav>
+    <a id="catalog-offers-all" class="catalog-live-link" href="/#marketplace-title" data-catalog-copy="browseAll">Open full marketplace search</a>
+</dialog>
 <dialog id="crop-details" aria-labelledby="crop-detail-title">
     <div class="dialog-heading"><p class="eyebrow">A closer look</p><button id="close-details" type="button" class="icon-button" aria-label="Close crop details" autofocus>×</button></div>
     <div class="crop-detail-layout">
@@ -264,6 +285,7 @@ function readSearchFromUrl() {
     inStockInput.checked = params.get("inStockOnly") === "true";
     maxPriceInput.setCustomValidity("");
     selectSearchInputs();
+    if (locationFilterCount() > 0) document.getElementById("location-filters").open = true;
     if (refinementCount() > 0) document.getElementById("advanced-filters").open = true;
     const page = params.get("page") || "0";
     return /^\d{1,6}$/.test(page) ? Number(page) : 0;
@@ -271,14 +293,17 @@ function readSearchFromUrl() {
 
 function refinementCount() {
     return Number(selectedMinPrice !== "") + Number(selectedMaxPrice !== "")
-        + Number(selectedSort !== "oldest") + Number(selectedInStock) + Number(Boolean(selectedDistrict)) + Number(Boolean(selectedPin)) + Number(Boolean(nearbyLocation));
+        + Number(selectedSort !== "oldest") + Number(selectedInStock);
+}
+
+function locationFilterCount() {
+    return Number(Boolean(selectedDistrict)) + Number(Boolean(selectedPin)) + Number(Boolean(nearbyLocation));
 }
 
 // A collapsed filter must open before native validation tries to focus its input.
 searchForm.addEventListener("invalid", event => {
-    if (event.target.closest("#advanced-filters")) {
-        document.getElementById("advanced-filters").open = true;
-    }
+    const disclosure = event.target.closest("details");
+    if (disclosure) disclosure.open = true;
 }, true);
 
 function selectSearchInputs() {
@@ -337,10 +362,11 @@ function updateSearchUrl(page, mode) {
         const chip=document.createElement("button");chip.type="button";chip.className="filter-chip secondary";chip.textContent=label+" ×";chip.setAttribute("aria-label",`${T("Remove filter")}: ${label}`);
         chip.addEventListener("click",()=>{if(listingsBusy)return;clear();selectSearchInputs();loadListings(0,"push");});chips.append(chip);
     }
-    const refinementBadge = document.getElementById("refinement-count");
-    const count = refinementCount();
-    refinementBadge.textContent = `${count} applied`;
-    refinementBadge.hidden = count === 0;
+    for (const [id, count] of [["refinement-count", refinementCount()], ["location-filter-count", locationFilterCount()]]) {
+        const badge = document.getElementById(id);
+        badge.textContent = String(count);
+        badge.hidden = count === 0;
+    }
     cropShortcuts.forEach(button => button.setAttribute("aria-pressed",
         String(button.dataset.crop.toLowerCase() === selectedCrop.toLowerCase())));
     shareFeedback.textContent = "";
@@ -411,17 +437,20 @@ function updateSearchUrl(page, mode) {
         const body = document.createElement("div");
         body.className = "produce-card-body";
         const available = canOrder(listing);
-        addText(body, "span", T(stockLabel(listing)),
+        addText(card, "span", T(stockLabel(listing)),
             available ? "stock-badge" : "stock-badge stock-empty");
+        const titleRow = document.createElement("div");
+        titleRow.className = "market-listing-title";
         const cropHeading = document.createElement("h2");
         const cropPage = document.createElement("a");
         cropPage.href = `/listing.html?id=${listing.id}`;
         cropPage.textContent = listing.produceName;
-        cropHeading.appendChild(cropPage); body.appendChild(cropHeading);
+        cropHeading.appendChild(cropPage); titleRow.appendChild(cropHeading);
         const price = document.createElement("p"); price.className = "price";
         addText(price, "strong", currency.format(listing.pricePerKg));
         addText(price, "span", " / kg", "price-unit");
-        body.appendChild(price);
+        titleRow.appendChild(price);
+        body.appendChild(titleRow);
         const facts = document.createElement("dl"); facts.className = "crop-facts";
         addCropFacts(facts, listing); body.appendChild(facts);
         const actions = document.createElement("div"); actions.className = "crop-card-actions";
