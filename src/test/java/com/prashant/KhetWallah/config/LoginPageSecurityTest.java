@@ -55,6 +55,16 @@ class LoginPageSecurityTest {
     }
 
     @Test
+    void guestsCanLoadTheCropGuideAssetsButCannotOpenTheListingForm() throws Exception {
+        mvc.perform(get("/crop-catalog.css")).andExpect(status().isOk());
+        mvc.perform(get("/crop-catalog.js")).andExpect(status().isOk());
+        mvc.perform(get("/crop-catalog-data.js")).andExpect(status().isOk());
+        mvc.perform(get("/create-listing.html"))
+                .andExpect(status().isFound())
+                .andExpect(redirectedUrl("/login"));
+    }
+
+    @Test
     void protectedPageRedirectsGuestToCustomSignIn() throws Exception {
         mvc.perform(get("/account.html"))
                 .andExpect(status().isFound())

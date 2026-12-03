@@ -62,6 +62,7 @@ public class SecurityConfig {
                                 "/index.html",
                                 "/theme.css",
                                 "/enhancements.css", "/app-shell.js", "/sw.js", "/offline.html",
+                                "/crop-catalog.css", "/crop-catalog-data.js", "/crop-catalog.js",
                                 "/manifest.webmanifest", "/icons/**",
                                 "/farmer.html", "/farmer.js", "/saved-controls.js",
                                 "/api/farmers/**",

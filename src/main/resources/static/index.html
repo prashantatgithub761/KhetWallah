@@ -13,6 +13,9 @@
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="stylesheet" href="/enhancements.css?v=20261020-marketplace">
     <script src="/app-shell.js?v=20261020-marketplace" defer></script>
+    <link rel="stylesheet" href="/crop-catalog.css?v=1">
+    <script src="/crop-catalog-data.js?v=1" defer></script>
+    <script src="/crop-catalog.js?v=1" defer></script>
 </head>
 
 <body class="marketplace">
@@ -63,7 +66,7 @@
         </div>
     </section>
     <div class="how-it-works" aria-label="How KhetWallah works"><span><b>01</b> Find your produce</span><span><b>02</b> Request a quantity</span><span><b>03</b> Arrange your pickup</span></div>
-    <div class="market-heading"><div><p class="eyebrow">Your next good find</p><h2 id="marketplace-title" tabindex="-1">Explore the marketplace</h2></div><span>Find your crop. Choose your farmer.</span></div>
+    <div class="market-heading"><div><p class="eyebrow">Your next good find</p><h2 id="marketplace-title" tabindex="-1">Explore the marketplace</h2></div><a class="crop-catalog-jump" href="#crop-catalog" data-catalog-copy="title">Explore crop varieties</a></div>
     <form id="search-form">
         <div class="crop-shortcuts" role="group" aria-label="Quick crop filters">
             <span class="shortcut-label">Quick picks</span>
@@ -151,6 +154,21 @@
         <button id="next" type="button" disabled>Next</button>
         <button id="reload" type="button">Refresh</button>
     </nav>
+
+    <section id="crop-catalog" class="crop-catalog" aria-labelledby="catalog-title" hidden>
+        <div class="catalog-heading">
+            <h2 id="catalog-title" tabindex="-1" data-catalog-copy="title">Explore crop varieties</h2>
+            <p data-catalog-copy="description">A guide to crops farmers can list. Check live listings for current prices and availability.</p>
+        </div>
+        <div class="catalog-controls">
+            <label for="catalog-search" data-catalog-copy="search">Search the crop guide</label>
+            <input id="catalog-search" type="search" maxlength="100" placeholder="For example, Kesar or Basmati">
+            <div class="catalog-groups" id="catalog-groups" role="group" aria-label="Crop guide categories"></div>
+        </div>
+        <p id="catalog-status" class="catalog-status" role="status"></p>
+        <div id="catalog-cards" class="catalog-cards"></div>
+        <div class="catalog-more"><button type="button" id="catalog-more" class="secondary" data-catalog-copy="more" hidden>Show more crops</button></div>
+    </section>
 </main>
 <footer class="site-footer"><strong>🌾 KhetWallah</strong><span>Connecting farmers and buyers, one harvest at a time.</span><small class="builder-credit">Built by <a href="https://www.linkedin.com/in/prashantkumarsr/" target="_blank" rel="noopener noreferrer"><b>Prashant</b></a></small></footer>
 <dialog id="crop-details" aria-labelledby="crop-detail-title">

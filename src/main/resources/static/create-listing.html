@@ -11,6 +11,8 @@
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="stylesheet" href="/enhancements.css?v=20261020-marketplace">
     <script src="/app-shell.js?v=20261020-marketplace" defer></script>
+    <script src="/crop-catalog-data.js?v=1" defer></script>
+    <script src="/crop-catalog.js?v=1" defer></script>
 </head>
 <body class="form-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -29,7 +31,8 @@
         <form id="listing-form">
             <div class="field-group">
                 <label for="produce-name">Crop name</label>
-                <input id="produce-name" required maxlength="100" placeholder="For example, Onion">
+                <input id="produce-name" required maxlength="100" placeholder="For example, Onion" list="catalog-crop-options">
+                <datalist id="catalog-crop-options"></datalist>
             </div>
             <div class="form-grid">
                 <div class="field-group">
@@ -52,7 +55,8 @@
                 <div class="form-grid">
                     <div class="field-group">
                         <label for="crop-variety" data-i18n="Variety (optional)">Variety (optional)</label>
-                        <input id="crop-variety" maxlength="100" placeholder="For example, Pusa Red" data-i18n-placeholder="For example, Pusa Red">
+                        <input id="crop-variety" maxlength="100" placeholder="Choose or type a variety" list="catalog-variety-options">
+                        <datalist id="catalog-variety-options"></datalist>
                     </div>
                     <div class="field-group">
                         <label for="harvest-date" data-i18n="Harvest date (farmer-reported)">Harvest date (farmer-reported)</label>
