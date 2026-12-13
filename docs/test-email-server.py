@@ -267,8 +267,8 @@ The newest 100 messages are kept in memory; restarting this inbox clears them.</
 def main():
     try:
         server = ThreadingHTTPServer(ADDRESS, InboxHandler)
-    except OSError:
-        raise SystemExit("Cannot start the local inbox. Check whether port 8025 is already in use.") from None
+    except OSError as error:
+        raise SystemExit(f"Cannot open the local inbox on port 8025. {error.strerror}") from None
     print("Local test inbox: http://127.0.0.1:8025", flush=True)
     print("Messages remain in memory. Press Ctrl+C to stop and clear the inbox.", flush=True)
     try:

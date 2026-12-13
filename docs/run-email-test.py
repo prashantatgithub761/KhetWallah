@@ -7,6 +7,7 @@ Use --demo for a temporary local marketplace without MySQL or private settings.
 """
 from pathlib import Path
 import argparse
+import errno
 import json
 import os
 import shutil
@@ -82,6 +83,20 @@ def existing_khetwallah():
     return records[0]["pid"]
 
 
+def check_demo_ports():
+    for port in (8080, 8025):
+        try:
+            with socket.socket() as probe:
+                probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                probe.bind(("127.0.0.1", port))
+        except PermissionError:
+            raise RuntimeError(f"This environment does not allow opening local port {port}.") from None
+        except OSError as error:
+            if error.errno == errno.EADDRINUSE:
+                raise RuntimeError(f"Port {port} is in use. Existing services were left running.") from None
+            raise
+
+
 def demo_settings(uploads):
     # Do not inherit database, email, cloud or admin credentials from the shell or IDE.
     result = {key: os.environ[key] for key in ("PATH", "HOME", "USER", "JAVA_HOME", "TMPDIR", "LANG")
@@ -102,8 +117,7 @@ def main():
     parser.add_argument("--demo", action="store_true", help="Start a disposable local marketplace with a test inbox.")
     args = parser.parse_args()
     if args.demo:
-        if listening(8080) or listening(8025):
-            raise RuntimeError("The demo needs free ports 8080 and 8025. Existing services were left running.")
+        check_demo_ports()
         print("Demo mode uses a temporary database, photos and inbox. Stopping it clears all three.", flush=True)
         if args.check:
             print("Ports 8080 and 8025 appear free. No process was changed.")
