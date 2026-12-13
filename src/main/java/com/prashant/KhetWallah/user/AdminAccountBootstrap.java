@@ -1,5 +1,7 @@
 package com.prashant.KhetWallah.user;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -11,6 +13,7 @@ import java.util.Locale;
 
 @Component
 public class AdminAccountBootstrap implements ApplicationRunner {
+    private static final Logger log = LoggerFactory.getLogger(AdminAccountBootstrap.class);
     private final AppUserRepository users;
     private final PasswordEncoder encoder;
     private final String email;
@@ -51,9 +54,9 @@ public class AdminAccountBootstrap implements ApplicationRunner {
             account.makeAdmin();
             users.saveAndFlush(account);
         } else if (account.getRole() != UserRole.ADMIN) {
-            throw new IllegalStateException(
-                    "ADMIN_EMAIL belongs to a regular account; use another email"
-            );
+            // A configuration collision must never promote or reset a marketplace user.
+            log.error("Admin setup skipped because ADMIN_EMAIL belongs to a regular account. "
+                    + "Choose an unused email you control and restart. No account was changed.");
         } else {
             // Updating the private environment variable rotates the admin password.
             if (!encoder.matches(password, account.getPasswordHash())) {
