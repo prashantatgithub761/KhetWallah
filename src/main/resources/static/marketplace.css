@@ -1,0 +1,377 @@
+/* The public market has its own editorial palette and layout. */
+body.marketplace {
+    --market-paper: #f7f3e9;
+    --market-forest: #19372a;
+    --market-line: #e1dccd;
+    --market-gold: #efcf89;
+    background: var(--market-paper);
+}
+
+.marketplace > header {
+    background: #fffcf5;
+    border-bottom-color: var(--market-line);
+}
+
+body.marketplace main {
+    margin-top: clamp(16px, 3.2vw, 36px);
+}
+
+.marketplace .harvest-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    min-height: 0;
+    border: 0;
+    border-radius: clamp(18px, 2.5vw, 30px);
+    background: linear-gradient(145deg, #274838, var(--market-forest) 70%);
+    box-shadow: 0 14px 32px #31433313;
+    isolation: isolate;
+}
+
+.marketplace .harvest-hero .hero-copy {
+    padding: clamp(26px, 4.6vw, 65px);
+}
+
+.marketplace .harvest-hero .harvest-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38em;
+    margin: 0 0 1.35rem;
+    color: #ecd8a5;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+}
+
+.harvest-hero .live-dot {
+    flex: 0 0 7px;
+    margin: 0;
+}
+
+.marketplace .harvest-hero h1 {
+    font-size: clamp(2.45rem, 5.3vw, 4.9rem);
+    letter-spacing: -0.058em;
+    margin: 0 0 1rem;
+    line-height: 0.99;
+}
+
+.marketplace .harvest-hero h1 em {
+    color: var(--market-gold);
+    letter-spacing: -0.05em;
+}
+
+.marketplace .harvest-hero .intro {
+    max-width: 24rem;
+    margin: 0;
+    color: #edeee0;
+    font-size: clamp(0.9rem, 1.35vw, 1.05rem);
+    line-height: 1.65;
+}
+
+.marketplace .harvest-hero .hero-actions {
+    row-gap: 8px;
+    column-gap: 18px;
+    margin-top: 1.4rem;
+}
+
+.marketplace .harvest-hero .button-link {
+    gap: 1.25rem;
+    background: var(--market-gold);
+    border-radius: 9px;
+}
+
+.marketplace .harvest-hero .button-link:hover {
+    background: #f7dfaa;
+}
+
+.marketplace .harvest-hero .hero-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.25rem;
+    border-bottom: 0;
+    text-decoration: underline;
+    text-underline-offset: 0.32em;
+    color: #fff4dd;
+}
+
+.harvest-photo {
+    position: relative;
+    min-width: 0;
+    min-height: 425px;
+    height: 100%;
+    margin: 0;
+    background: #65704a;
+    overflow: hidden;
+}
+
+.harvest-photo img {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 49% 50%;
+}
+
+.harvest-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #19372a38, transparent 35%);
+    pointer-events: none;
+}
+
+.marketplace .market-heading {
+    align-items: center;
+    margin-top: clamp(2.2rem, 5.4vw, 4rem);
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--market-line);
+}
+
+.marketplace .market-heading h2,
+.marketplace .catalog-heading h2 {
+    font: 500 clamp(1.95rem, 4vw, 3.1rem)/1.08 Georgia, serif;
+    letter-spacing: -0.045em;
+}
+
+.market-heading .crop-catalog-jump {
+    display: inline-flex;
+    gap: 0.65rem;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid #ccd8c5;
+    border-radius: 99px;
+    background: #f0f4e8;
+    font-size: 0.84rem;
+    text-decoration: none;
+}
+
+.market-heading .crop-catalog-jump::after {
+    content: "↘";
+}
+
+.marketplace .crop-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.55rem;
+    margin-top: 1rem;
+    padding-bottom: 0.3rem;
+}
+
+.marketplace .crop-shortcuts .shortcut-label {
+    grid-column: 1 / -1;
+    font-size: 0.78rem;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--muted);
+    font-weight: 650;
+}
+
+.marketplace .crop-shortcuts button {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    align-items: center;
+    justify-content: center;
+    min-height: 84px;
+    min-width: 0;
+    padding: 0.6rem 0.25rem;
+    border-radius: 14px;
+    background: #fffcf6;
+    border-color: var(--market-line);
+    color: var(--ink);
+    font-size: 0.83rem;
+}
+
+.marketplace .crop-shortcuts button span {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    font-size: 1.28rem;
+    background: #ecf0df;
+    border-radius: 10px;
+}
+
+.marketplace .crop-shortcuts button[data-crop="Tomato"] span { background: #fbe7d8; }
+.marketplace .crop-shortcuts button[data-crop="Potato"] span { background: #f1e9d5; }
+.marketplace .crop-shortcuts button[data-crop="Onion"] span { background: #f3e5e8; }
+.marketplace .crop-shortcuts button[data-crop="Wheat"] span { background: #f8edcf; }
+.marketplace .crop-shortcuts button[data-crop="Banana"] span { background: #f3efd0; }
+
+.marketplace .crop-shortcuts button[aria-pressed="true"] {
+    background: var(--market-forest);
+    border-color: var(--market-forest);
+    color: white;
+}
+
+.marketplace .crop-shortcuts button:not([aria-pressed="true"]):hover {
+    background: #f0f4e8;
+    border-color: #a2b69b;
+}
+
+.marketplace .search-controls {
+    margin-top: 1rem;
+    border-color: var(--market-line);
+    background: #fffcf6;
+    box-shadow: 0 10px 20px #46372204;
+}
+
+.marketplace .search-controls .filter-disclosure {
+    margin-top: 0;
+    border-top-color: var(--market-line);
+}
+
+.marketplace .market-location-filters .nearby-search-fields {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    margin-top: 0;
+    align-items: end;
+}
+
+.marketplace .market-location-filters #location-status {
+    margin: 0.6rem 0 1rem;
+}
+
+.marketplace .results-toolbar {
+    align-items: flex-start;
+}
+
+.marketplace .results-toolbar #message {
+    margin: 0.2rem 0 0;
+    font-size: 0.94rem;
+    color: var(--ink);
+}
+
+.marketplace .results-toolbar #share-search {
+    min-height: 44px;
+    border-color: var(--market-line);
+    background: #fffcf6;
+}
+
+.marketplace #listings {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+    gap: clamp(0.75rem, 2vw, 1.3rem);
+}
+
+.marketplace #listings .produce-card {
+    position: relative;
+    min-width: 0;
+    border: 1px solid var(--market-line);
+    border-radius: 17px;
+    background: #fffcf6;
+    box-shadow: 0 8px 22px #4438200b;
+}
+
+.marketplace #listings .produce-card > .listing-photo {
+    --market-photo-size: clamp(150px, 24vw, 218px);
+    margin-bottom: 0 !important;
+    height: var(--market-photo-size);
+    overflow: hidden;
+    border-radius: 0;
+    background: #edf0e4;
+}
+
+.marketplace #listings .produce-card > .listing-photo :is(img, .photo-placeholder) {
+    width: 100%;
+    height: var(--market-photo-size) !important;
+    border-radius: 0 !important;
+}
+
+.marketplace #listings .produce-card > .stock-badge {
+    position: absolute;
+    z-index: 1;
+    top: 12px;
+    left: 12px;
+    max-width: calc(100% - 24px);
+    padding: 0.35rem 0.65rem;
+    border: 1px solid #d3ddcc;
+    border-radius: 99px;
+    background: #f3f8e9;
+    color: #244530;
+    box-shadow: 0 2px 8px #24392512;
+}
+
+.marketplace #listings .produce-card > .stock-badge.stock-empty {
+    border-color: #f1dbcd;
+    background: #fff3e8;
+    color: #783a24;
+}
+
+.marketplace #listings .market-listing-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    column-gap: 0.65rem;
+    margin-bottom: 0.55rem;
+}
+
+.marketplace #listings .market-listing-title h2 {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.marketplace #listings .market-listing-title .price {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.marketplace #listings .market-listing-title .price strong {
+    font-size: clamp(1.3rem, 2.3vw, 1.65rem);
+}
+
+.marketplace #listings .crop-facts {
+    border-top-color: var(--market-line);
+    border-bottom-color: var(--market-line);
+}
+
+.marketplace .crop-catalog {
+    padding-inline: clamp(0.85rem, 3.5vw, 2rem);
+    padding-bottom: clamp(0.85rem, 3.5vw, 2rem);
+    border: 1px solid var(--market-line);
+    border-radius: 20px;
+    background: #fcf9f1;
+}
+
+@media (max-width: 760px) {
+    .marketplace .harvest-hero {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .marketplace .harvest-hero .hero-copy {
+        padding: 24px clamp(18px, 5vw, 36px) 25px;
+    }
+
+    .harvest-photo {
+        min-height: 0;
+        height: clamp(160px, 46vw, 255px);
+    }
+
+    .harvest-photo img { object-position: 50% 55%; }
+
+    .harvest-photo::after {
+        background: linear-gradient(180deg, #19372a29, transparent 30%);
+    }
+
+    .marketplace .market-heading {
+        align-items: flex-start;
+    }
+
+    .marketplace .crop-shortcuts {
+        grid-template-columns: repeat(6, minmax(84px, 1fr));
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+    }
+
+    .marketplace .crop-shortcuts button {
+        scroll-snap-align: start;
+    }
+}
+
+@media (max-width: 650px) {
+    .marketplace .search-controls > button {
+        flex: 1 1 min(100%, 8rem);
+        width: auto;
+    }
+}
