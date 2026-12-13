@@ -25,7 +25,7 @@ The Docker image already uses `/app/uploads` through `UPLOAD_DIR`. Mount persist
 
 The existing email adapter and `docs/EMAIL-SETUP.md` explain real delivery using private sender settings. Signup/recovery have been tested with the local-only inbox. A verified sender account/API key is still required for real email; never deploy the `email-test` profile to a public host. No credentials should be committed to Git.
 
-The included GitHub workflow runs Java unit/controller checks and `node docs/check-pwa.mjs`. Local MySQL integration tests additionally check distance queries, messages, saved items, insights and file rollback. Use a dedicated database for any CI database tests. The old `OrderPersistenceIntegrationTest` profile creates/drops its test schema and must never be run against the live application database.
+The GitHub workflow runs the complete Java suite against a disposable MySQL service, then checks marketplace retries and offline cache privacy. Local tests default to H2. See the [test guide](../README.md#test) for the dedicated MySQL option.
 
 Public UI pages and APIs still pass through Spring Security; local preview assets are served by the actual Java app. Before publishing: migrate the backed-up hosted schema, verify persistent uploads and backups, connect the email sender, pass CI, then deploy and smoke-test with disposable accounts.
 

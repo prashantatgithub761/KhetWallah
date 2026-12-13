@@ -9,6 +9,19 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+          MYSQL_DATABASE: khetwallah_integration_test
+          MYSQL_USER: khetwallah_test
+          MYSQL_PASSWORD: disposable-ci-only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --host=127.0.0.1 --silent"
+          --health-interval=5s --health-timeout=5s --health-retries=20
     steps:
       - uses: actions/checkout@v7
         with:
@@ -18,7 +31,33 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - name: Unit and controller checks, then package
-        run: sh ./mvnw --batch-mode '-Dtest=*Test,!*IntegrationTest' verify
+      - name: Run all tests against an isolated MySQL service and package
+        env:
+          TEST_DB_PASSWORD: disposable-ci-only
+        run: sh ./mvnw --batch-mode verify
+      - name: Check marketplace recovery and order submission
+        run: node docs/check-marketplace.mjs
       - name: Check offline cache privacy
         run: node docs/check-pwa.mjs
+      - name: Start the packaged app and check public pages over HTTP
+        shell: bash
+        env:
+          DATABASE_URL: jdbc:mysql://127.0.0.1:3306/khetwallah_integration_test
+          DB_USERNAME: khetwallah_test
+          DB_PASSWORD: disposable-ci-only
+          DDL_AUTO: validate
+          SERVER_ADDRESS: 127.0.0.1
+          PORT: "8080"
+        run: |
+          java -jar target/KhetWallah-*.jar &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          base="http://127.0.0.1:$PORT"
+          curl -fsS --retry-connrefused --retry 30 --retry-delay 2 --max-time 6 \
+            "$base/api/status" | jq -e '.application == "KhetWallah"'
+          curl -fsS --max-time 10 "$base/" > "$RUNNER_TEMP/home.html"
+          grep -q 'id="marketplace-title"' "$RUNNER_TEMP/home.html"
+          curl -fsS --max-time 10 "$base/api/listings?size=1" | jq -e '.content | type == "array"'
+          for file in marketplace.css images/harvest-market.webp; do
+            curl -fsS --max-time 10 "$base/$file" | cmp - "src/main/resources/static/$file"
+          done

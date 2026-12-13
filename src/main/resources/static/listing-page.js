@@ -27,7 +27,7 @@
         document.getElementById("listing-title").textContent = listing.produceName;
         if (!document.getElementById("listing-photo").dataset.galleryLoaded) {
             document.getElementById("listing-photo").dataset.galleryLoaded="true";
-            renderListingGallery(document.getElementById("listing-photo"), listing);
+            window.renderListingGallery?.(document.getElementById("listing-photo"), listing);
         }
         window.enhanceListingActions?.(document.getElementById("listing-farmer-actions"),listing);
         const stock = Number(listing.availableQuantityKg);
@@ -72,6 +72,9 @@
             if (response.type === "opaqueredirect" || response.status === 401) {
                 login.hidden = false;
                 throw new Error(T("Please sign in to request produce."));
+            }
+            if (path === "/api/orders" && response.status >= 500) {
+                throw new Error(T("Your order may have been saved. Check My orders before trying again."));
             }
             const data = await response.json().catch(() => ({}));
             if (!response.ok) throw new Error(response.status === 404

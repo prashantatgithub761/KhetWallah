@@ -26,6 +26,10 @@ body.marketplace main {
     isolation: isolate;
 }
 
+.marketplace .harvest-hero .hero-copy:only-child {
+    grid-column: 1 / -1;
+}
+
 .marketplace .harvest-hero .hero-copy {
     padding: clamp(26px, 4.6vw, 65px);
 }

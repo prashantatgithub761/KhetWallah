@@ -31,7 +31,7 @@ For real delivery, connect a verified sender using the existing Resend adapter a
 
 - Use a persistent volume/object store for photos and back up both the volume and database. `UPLOAD_DIR` only selects a location; it does not make an ephemeral disk durable.
 - Keep a restore-tested backup before each schema upgrade. `mysqldump --single-transaction` is suitable for the application's InnoDB data; restore into a separate database first. Back up uploads at the same time.
-- The included `.github/workflows/verify.yml` runs unit/controller checks and packages Java 21 on pushes/pull requests. It does not deploy or modify hosted data. Enable the host's wait-for-CI setting to prevent deployment on a failed build. MySQL integration tests require a dedicated test database and are not run by that workflow.
+- The included GitHub workflow runs all tests on Java 21 with disposable MySQL, packages the app and checks the public site scripts. It does not deploy or modify hosted data. Enable the host's wait-for-CI setting to prevent deployment on a failed build.
 - Action configuration follows the official [checkout](https://github.com/actions/checkout) and [setup-java](https://github.com/actions/setup-java) documentation.
 
 ## Check the feature flow
