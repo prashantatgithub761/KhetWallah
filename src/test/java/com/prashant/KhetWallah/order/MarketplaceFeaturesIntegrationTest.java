@@ -15,7 +15,7 @@ import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import com.prashant.KhetWallah.MarketplaceTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -34,8 +34,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** Uses the explicitly configured database, validates its schema and rolls back every synthetic row. */
-@SpringBootTest(properties = {"spring.jpa.hibernate.ddl-auto=validate", "app.email.enabled=false"})
+/** Uses the isolated test database and rolls back every synthetic row. */
+@MarketplaceTest
 @Transactional
 class MarketplaceFeaturesIntegrationTest {
     @Autowired EntityManager entityManager;

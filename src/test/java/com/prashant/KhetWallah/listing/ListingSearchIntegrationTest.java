@@ -4,7 +4,7 @@ import com.prashant.KhetWallah.user.AppUser;
 import com.prashant.KhetWallah.user.AppUserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import com.prashant.KhetWallah.MarketplaceTest;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -13,7 +13,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Run against an explicitly configured test database; all inserted rows roll back. */
-@SpringBootTest(properties = {"spring.jpa.hibernate.ddl-auto=validate", "app.email.enabled=false"})
+@MarketplaceTest
 @Transactional
 class ListingSearchIntegrationTest {
     @Autowired ListingService service;

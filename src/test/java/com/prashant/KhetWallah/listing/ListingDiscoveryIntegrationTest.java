@@ -5,7 +5,7 @@ import com.prashant.KhetWallah.user.*;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import com.prashant.KhetWallah.MarketplaceTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -14,7 +14,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(properties={"spring.jpa.hibernate.ddl-auto=validate","app.email.enabled=false"})
+@MarketplaceTest
 @Transactional
 class ListingDiscoveryIntegrationTest {
  @Autowired EntityManager em;@Autowired AppUserRepository users;@Autowired ListingRepository crops;@Autowired ListingService search;@Autowired OrderService orders;

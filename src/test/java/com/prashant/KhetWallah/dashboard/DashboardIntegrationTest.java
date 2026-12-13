@@ -5,7 +5,7 @@ import com.prashant.KhetWallah.order.*;
 import com.prashant.KhetWallah.user.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import com.prashant.KhetWallah.MarketplaceTest;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,7 +16,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Explicit local test database only; all inserted rows roll back. */
-@SpringBootTest(properties = {"spring.jpa.hibernate.ddl-auto=validate", "app.email.enabled=false"})
+@MarketplaceTest
 @Transactional
 class DashboardIntegrationTest {
     @Autowired DashboardService dashboard;

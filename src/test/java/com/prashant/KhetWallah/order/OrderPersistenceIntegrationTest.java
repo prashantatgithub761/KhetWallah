@@ -6,16 +6,14 @@ import com.prashant.KhetWallah.user.AppUser;
 import com.prashant.KhetWallah.user.AppUserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
+import com.prashant.KhetWallah.MarketplaceTest;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest
-@ActiveProfiles("integration")
+@MarketplaceTest
 @Transactional
 class OrderPersistenceIntegrationTest {
 

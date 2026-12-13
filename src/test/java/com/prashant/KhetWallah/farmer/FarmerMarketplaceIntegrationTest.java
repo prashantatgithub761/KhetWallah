@@ -8,14 +8,14 @@ import com.prashant.KhetWallah.user.*;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import com.prashant.KhetWallah.MarketplaceTest;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.time.*;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
-@SpringBootTest(properties={"spring.jpa.hibernate.ddl-auto=validate","app.email.enabled=false"}) @Transactional
+@MarketplaceTest @Transactional
 class FarmerMarketplaceIntegrationTest {
  @Autowired AppUserRepository users;@Autowired ListingRepository listings;@Autowired OrderRepository orders;@Autowired OrderReviewRepository reviews;@Autowired FarmerProfileService profiles;@Autowired SavedService saved;@Autowired SellerInsightsService insights;@Autowired EntityManager em;
  @Test void publicProfileHasVisibleCompletedReviewAggregateAndOnlyCurrentCrops(){

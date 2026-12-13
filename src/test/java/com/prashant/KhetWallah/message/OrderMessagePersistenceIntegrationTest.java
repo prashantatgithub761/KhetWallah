@@ -6,7 +6,7 @@ import com.prashant.KhetWallah.user.*;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import com.prashant.KhetWallah.MarketplaceTest;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.*;
@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.springframework.web.server.ResponseStatusException;
 
 /** Synthetic rows roll back; the parent runner supplies explicitly local database settings. */
-@SpringBootTest(properties={"spring.jpa.hibernate.ddl-auto=validate","app.email.enabled=false"})
+@MarketplaceTest
 @Transactional
 class OrderMessagePersistenceIntegrationTest {
  @Autowired OrderMessageService service;@Autowired OrderMessageRepository messages;@Autowired AppUserRepository users;@Autowired ListingRepository listings;@Autowired OrderRepository orders;@Autowired MessageReportRepository reports;@Autowired AdminActionRepository actions;@Autowired EntityManager entityManager;

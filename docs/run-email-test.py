@@ -3,7 +3,7 @@
 
 Run from the KhetWallah folder: python3 docs/run-email-test.py
 Use --check to inspect readiness without building or stopping any process.
-No database changes are performed and no credential values are printed.
+Use --demo for a temporary local marketplace without MySQL or private settings.
 """
 from pathlib import Path
 import argparse
@@ -14,6 +14,7 @@ import signal
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 import urllib.parse
@@ -44,6 +45,7 @@ def settings():
         raise RuntimeError("This local runner requires a local MySQL database; it will not start against a remote database.")
     result["SPRING_PROFILES_ACTIVE"] = "email-test"
     result["PORT"] = "8080"
+    result["SERVER_ADDRESS"] = "127.0.0.1"
     return result
 
 
@@ -80,10 +82,37 @@ def existing_khetwallah():
     return records[0]["pid"]
 
 
+def demo_settings(uploads):
+    # Do not inherit database, email, cloud or admin credentials from the shell or IDE.
+    result = {key: os.environ[key] for key in ("PATH", "HOME", "USER", "JAVA_HOME", "TMPDIR", "LANG")
+              if key in os.environ}
+    result.update({
+        "SPRING_PROFILES_ACTIVE": "email-test",
+        "SERVER_ADDRESS": "127.0.0.1", "PORT": "8080",
+        "DATABASE_URL": "jdbc:h2:mem:khet_demo;MODE=MySQL;DATABASE_TO_LOWER=TRUE",
+        "DB_USERNAME": "sa", "DB_PASSWORD": "", "DDL_AUTO": "update",
+        "UPLOAD_DIR": str(uploads),
+    })
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--demo", action="store_true", help="Start a disposable local marketplace with a test inbox.")
     args = parser.parse_args()
+    if args.demo:
+        if listening(8080) or listening(8025):
+            raise RuntimeError("The demo needs free ports 8080 and 8025. Existing services were left running.")
+        print("Demo mode uses a temporary database, photos and inbox. Stopping it clears all three.", flush=True)
+        if args.check:
+            print("Ports 8080 and 8025 appear free. No process was changed.")
+            return 0
+        with tempfile.TemporaryDirectory(prefix="khet-demo-") as uploads:
+            command = [str(PROJECT / "mvnw"), "-q", "-Dspring-boot.run.useTestClasspath=true",
+                       "spring-boot:run"]
+            return run_with_inbox(command, demo_settings(uploads))
+
     environment = settings()
     old_pid = existing_khetwallah()
     print("Existing database settings found; their values will remain private.", flush=True)
@@ -115,6 +144,10 @@ def main():
         if listening(8080):
             raise RuntimeError("The old app is still stopping. Wait a few seconds, then run this command again.")
 
+    return run_with_inbox(["java", "-jar", str(jar)], environment)
+
+
+def run_with_inbox(command, environment):
     inbox = None
     app = None
     try:
@@ -130,7 +163,7 @@ def main():
         print("Starting email-test mode. Keep this Terminal open; Ctrl+C stops this runner.", flush=True)
         print("App: http://localhost:8080/register.html", flush=True)
         print("Inbox: http://127.0.0.1:8025/", flush=True)
-        app = subprocess.Popen(["java", "-jar", str(jar)], cwd=PROJECT, env=environment)
+        app = subprocess.Popen(command, cwd=PROJECT, env=environment)
         return app.wait()
     finally:
         for child in [app, inbox]:

@@ -3,7 +3,7 @@ import com.prashant.KhetWallah.user.*;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import com.prashant.KhetWallah.MarketplaceTest;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -17,7 +17,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 import javax.imageio.ImageIO;
 import static org.junit.jupiter.api.Assertions.*;
-@SpringBootTest(properties={"spring.jpa.hibernate.ddl-auto=validate","app.email.enabled=false"})
+@MarketplaceTest
 @Transactional
 class ListingGalleryPersistenceIntegrationTest {
  static final Path photos=temp();
