@@ -71,6 +71,8 @@ To test with MySQL, create a dedicated schema named `khetwallah_integration_test
 
 ## Deployment checks
 
+On a cold start the database may still be waking up when the app starts. The connection pool retries its first connection for up to 45 seconds, plus any in-flight driver connection time. Set `SPRING_DATASOURCE_HIKARI_INITIALIZATION_FAIL_TIMEOUT` in milliseconds to adjust this window. Keep schema validation enabled. If startup still fails, check the first database exception in the deployment logs and compare its time with MySQL's `ready for connections` line.
+
 Use `/api/status` as the deployment health check. It returns 200 when Spring is ready, the core homepage files are readable, and the app can query the listings table. Otherwise it returns 503. It does not test external email or photo providers.
 
 After deployment, open `/` and `/api/listings?size=1` and confirm the banner, styles and current crops load. A 502 from the hosting gateway can occur before an application response. Check the service logs for that request and verify the configured target port matches the app's listening port. If a request to place an order times out, check **My orders** before submitting again.
